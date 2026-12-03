@@ -1,0 +1,1 @@
+# NORSOK nie potrzebuje dodatkowych bibliotek - wystarczy sam Python (takze 3.14 32-bit).

@@ -1,0 +1,63 @@
+name: Buduj instalator NORSOK
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x86   # 32-bit: działa na Windows 32 i 64-bit
+
+      - name: Instaluj zależności
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Zbuduj NORSOK.exe (PyInstaller)
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name NORSOK
+          --icon norsok.ico
+          --add-data "norsok.ico;."
+          --add-data "norsok.png;."
+          --add-data "norsok_48.png;."
+          notrk_demo_24_7_rozbudowany.py
+
+      - name: Ustal numer wersji
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "release") { $v = "${{ github.event.release.tag_name }}".TrimStart("v") }
+          else { $v = "1.0.${{ github.run_number }}" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Zainstaluj Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Zbuduj instalator (Inno Setup)
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\norsok.iss'
+
+      - name: Udostępnij instalator do pobrania
+        uses: actions/upload-artifact@v4
+        with:
+          name: NORSOK_Setup
+          path: installer/Output/*.exe
+
+      - name: Dołącz instalator do wydania (Release)
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/*.exe

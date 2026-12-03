@@ -1,0 +1,74 @@
+NOTRK – TRADING 212 + BINANCE + KRAKEN
+
+WYGLĄD:
+- Ikona NORSOK (norsok.ico) w oknie i na pasku zadań.
+- Na górze baner NORSOK, a w tle animowany deszcz zielonych znaków.
+- Przycisk „TŁO: WŁ/WYŁ” na banerze włącza i wyłącza animację (ustawienie jest zapamiętywane).
+- utworz_skrot_na_pulpicie.bat dodaje na pulpit skrót NORSOK z ikoną.
+
+ZAKŁADKI NA GÓRZE OKNA:
+- KRAKEN (po lewej) • BINANCE (środek) • TRADING 212 (po prawej).
+- Kliknięcie zakładki przełącza giełdę. Trading 212 wygląda tak jak wcześniej.
+- Przełączanie nie zatrzymuje automatów ani nie kasuje wpisanych kluczy.
+
+POWIADOMIENIA WHATSAPP (przycisk „📱 SMS / WhatsApp” w zakładce Trading 212):
+- Wiadomości przy kupnie, sprzedaży, stop lossie, limitach i błędach – z Trading 212, Kraken i Binance.
+- Sposób darmowy: CallMeBot (tylko wiadomości do siebie, użytek osobisty).
+  1) Wejdź na callmebot.com → „Free WhatsApp API”, dodaj do kontaktów podany tam numer bota.
+  2) Wyślij mu na WhatsAppie: I allow callmebot to send me messages
+  3) Bot odpisze z kluczem API – wpisz go razem ze swoim numerem (+48...).
+  4) Kliknij „Test WhatsApp”, zaznacz „Włącz powiadomienia WhatsApp” i „Zapisz”.
+- Sposób płatny: Twilio WhatsApp (używa SID i tokenu z sekcji SMS).
+- Maks. 10 wiadomości na godzinę; ta sama wiadomość najwyżej co 10 minut.
+
+KATEGORIE W ZAKŁADKACH KRAKEN I BINANCE (przyciski CRYPTO / ETF / CFD):
+- CRYPTO: kryptowaluty na rynku SPOT.
+- ETF: ETF jako tokeny (np. SPYx, QQQx, GLDx na Kraken) oraz kontrakty śledzące ETF.
+  Binance nie ma ETF na rynku SPOT. Klienci Kraken z EOG (także z Polski) nie mogą
+  handlować xStocks przez API – tylko w aplikacji Kraken.
+- CFD: Kraken i Binance nie mają klasycznych CFD. Pokazywane są kontrakty perpetual
+  (futures) – surowce (złoto, srebro, ropa), indeksy, akcje i krypto. Działają podobnie
+  do CFD: dźwignia, KUP = pozycja długa, SPRZEDAJ = pozycja krótka.
+  Opcja „Tylko surowce / indeksy / akcje” ukrywa kontrakty na kryptowaluty.
+  Przed zleceniem LIVE program ustawia dźwignię 1x. Dostęp zależy od kraju i konta.
+  Klucz API do kontraktów musi mieć włączony handel futures (Binance) lub być kluczem
+  Kraken Futures (osobny klucz z futures.kraken.com).
+
+FUNKCJE BINANCE I KRAKEN:
+- Pobieranie katalogu aktywnych par SPOT i wyszukiwanie kryptowalut.
+- Kurs zaznaczonej pary.
+- Ręczne KUP / SPRZEDAJ.
+- Osobny automat dla Binance i Kraken.
+- Tryb DEMO (bez wysyłania zleceń) oraz LIVE (prawdziwe zlecenia).
+- Konfigurowalne: kwota transakcji, Take Profit, Stop Loss i interwał odczytu.
+- Przycisk STOP dla każdego automatu.
+
+WAŻNE – JAK DZIAŁA AUTOMAT:
+- Obserwuje wybraną parę.
+- Otwiera pozycję po wzroście ceny o co najmniej 0,1% względem poprzedniego odczytu.
+- Zamyka pozycję po osiągnięciu Take Profit albo Stop Loss.
+- Sprzedaż automatyczna dotyczy ilości kupionej przez bota w tej sesji.
+- Jest to prosta strategia demonstracyjna, a nie gwarancja zysku ani profesjonalny system inwestycyjny.
+- DEMO używa bieżących notowań, ale nie wysyła zleceń i nie odwzorowuje w pełni prowizji, spreadu ani poślizgu.
+
+KONFIGURACJA API:
+1. Na Binance lub Kraken utwórz osobny klucz API.
+2. Włącz wyłącznie odczyt salda i handel SPOT (spot trading).
+3. Bezwzględnie pozostaw WYŁĄCZONE wypłaty, transfery i zarządzanie kontem.
+4. Wklej API Key i API Secret do odpowiedniej zakładki. Klucze są przechowywane tylko w pamięci programu i nie są zapisywane do config.json.
+5. Najpierw testuj w DEMO. Do LIVE zaznacz tryb LIVE i potwierdź uruchomienie/zlecenie.
+
+INSTALACJA:
+1. Zainstaluj Python 3.10 lub nowszy (działa też 3.14 i wersja 32-bit).
+   Program NIE potrzebuje żadnych dodatkowych bibliotek.
+2. Rozpakuj ZIP.
+3. Uruchom install_windows.bat.
+4. Uruchom start.bat.
+
+POZOSTAŁE MODUŁY:
+- Trading 212: dotychczasowy silnik akcji/ETF pozostaje oddzielny.
+- ETF: lista startowa z oryginalnego projektu.
+- CFD/surowce: notowania informacyjne; moduł nie składa zleceń CFD.
+
+RYZYKO:
+Handel kryptowalutami może spowodować utratę całego zainwestowanego kapitału. Zlecenia rynkowe mogą wykonać się po innej cenie niż widoczna. Sprawdź minimalną wartość zlecenia, precyzję ilości, opłaty i dostępność pary na swoim koncie. Bot nie jest doradcą inwestycyjnym.
