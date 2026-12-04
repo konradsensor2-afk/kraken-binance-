@@ -375,10 +375,30 @@ function renderJournal(s){
 }
 
 let busy=false,timer=null;
+
+function licOkno(L){let el=document.getElementById('lic');if(!L||L.ok){if(el)el.remove();return}
+ if(el){const e=el.querySelector('#licErr');if(L.blad&&e&&!e.dataset.set)e.textContent=L.blad;return}
+ el=document.createElement('div');el.id='lic';
+ el.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(6,6,15,.96);display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#e9eaff');
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ el.innerHTML=`<div style="width:min(460px,100%);background:#11112a;border:1px solid rgba(138,92,255,.5);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 60px rgba(138,92,255,.25)">
+  <div style="font-size:20px;font-weight:800">🔑 Aktywacja Kraken Bot 3D</div>
+  <div style="color:#8b8db3;font-size:13px">1. Podaj sprzedawcy ten <b style="color:#e9eaff">kod urządzenia</b>:</div>
+  <div style="font:700 24px Consolas,monospace;letter-spacing:3px;text-align:center;background:#06060f;border:1px dashed #8a5cff;border-radius:10px;padding:12px;user-select:all">${esc(L.kod)}</div>
+  <div style="color:#8b8db3;font-size:13px">2. Wpisz klucz, który dostaniesz:</div>
+  <input id="licKey" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" spellcheck="false" style="font:700 18px Consolas,monospace;letter-spacing:2px;text-transform:uppercase;background:#06060f;border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:12px;text-align:center">
+  <button id="licOk" style="background:#8a5cff;border:0;color:#fff;border-radius:10px;padding:13px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer">Aktywuj</button>
+  <div id="licErr" style="color:#ff4d6d;min-height:1.2em">${esc(L.blad||'')}</div>
+  <div style="font-size:13px;color:#8b8db3;border-top:1px solid rgba(255,255,255,.09);padding-top:10px">Sprzedawca: <b style="color:#e9eaff">${esc(L.kontakt||'')}</b> · <a href="https://wa.me/48731263588?text=${encodeURIComponent('Proszę o klucz do Kraken Bot 3D. Kod urządzenia: '+L.kod)}" target="_blank" rel="noopener" style="color:#2bff9e">wyślij kod przez WhatsApp</a><br>Klucz działa tylko na tym urządzeniu.</div></div>`;
+ document.body.appendChild(el);const inp=el.querySelector('#licKey'),btn=el.querySelector('#licOk'),err=el.querySelector('#licErr');
+ inp.onkeydown=e=>{if(e.key==='Enter')btn.click()};
+ btn.onclick=async()=>{btn.textContent='⏳ Sprawdzam…';btn.disabled=true;err.dataset.set='1';
+  try{const r=await api('/api/aktywuj',{klucz:inp.value});if(r.ok){el.remove();poll(true)}else{err.textContent=r.error||'Nieprawidłowy klucz'}}catch(e){err.textContent='Brak połączenia z botem'}
+  btn.textContent='Aktywuj';btn.disabled=false}}
 async function poll(now){
   if(now){clearTimeout(timer)}
   if(busy&&!now)return;busy=true;
-  try{const s=await api('/api/state');if(s&&s.mode){S=s;render(s)}}
+  try{const s=await api('/api/state');if(s&&s.mode){S=s;render(s);licOkno(s.lic)}}
   catch(e){$('#status').textContent='Łączę z botem… (na komputerze: uruchom START.bat)';$('#dot').className='dot off'}
   finally{busy=false;clearTimeout(timer);timer=setTimeout(poll,2500)}
 }

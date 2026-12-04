@@ -39,3 +39,8 @@ PLIKI: bledy.json (bledy i wnioski), dziennik.json (Kupilem / Sprzedalem z zyski
 Wymaga: Python 3.8+ (dziala na 3.14 32-bit), nic nie trzeba doinstalowywac.
 
 UWAGA: to handel prawdziwymi pieniedzmi. Bot nie gwarantuje zysku - moze tez tracic.
+
+LICENCJA
+- Po pierwszym uruchomieniu panel pokaże "kod urządzenia". Podaj go sprzedawcy
+  (Szewc Konrad, tel. 731 263 588), wpisz otrzymany klucz i kliknij Aktywuj.
+- Bez klucza bot nie handluje. Klucz działa tylko na tym komputerze.

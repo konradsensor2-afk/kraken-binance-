@@ -962,6 +962,8 @@ class Bot:
         while True:
             t0 = time.time()
             try:
+                if LIC is not None and not LIC.ok:
+                    self.running = False
                 self.cycle()
             except Exception as e:
                 self.err("Cykl", e)
@@ -970,6 +972,8 @@ class Bot:
 
     # ---------- panel ----------
     def state(self):
+        if LIC is not None and not LIC.ok and self.running:
+            self.running = False
         if self.lock.acquire(timeout=1.5):     # panel nigdy nie czeka dlugo – najwyzej pokaze poprzedni stan
             try:
                 self._cache = clean(self._state())
@@ -1065,9 +1069,14 @@ class Bot:
                       "strats": strats, "best": [{"name": k, **v} for k, v in top[:5]]},
             "equity": [[round(t), v] for t, v in list(self.equity)[-360:]],
             "log": list(LOG)[-40:], "err": self.last_err,
+            "lic": LIC.stan() if LIC else {"ok": False},
         }
 
     def action(self, path, d):
+        if path == "/api/aktywuj":
+            return LIC.aktywuj(d.get("klucz", ""))
+        if not (LIC and LIC.ok) and path not in ("/api/testkeys", "/api/keys", "/api/stop"):
+            return {"ok": False, "error": "Program nie jest aktywowany – wpisz klucz licencji."}
         if path == "/api/testkeys":
             return self.test_keys()
         if path == "/api/keys":
@@ -1173,6 +1182,86 @@ class Bot:
         return {"ok": True, "msg": "Internet ✓ · klucze ✓ · portfel ✓"}
 
 
+# ======================= LICENCJA (CD-Key: Szewc Konrad, tel. 731 263 588) =======================
+LIC_URL = "https://asuczudczefjjrubjxzh.supabase.co/rest/v1/rpc/cd_sprawdz"
+LIC_KEY = "sb_publishable_qb0NHn3POt1PHyFkCdxOkA_J8zOPK85"
+LIC_PRODUKT = "KRAKEN_3D"
+LIC_ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+LIC_DNI = 3                      # co ile dni sprawdzac, czy licencja nie zostala wylaczona
+
+
+class Licencja:
+    def __init__(self):
+        self.kod = self._kod()
+        d = load_json("licencja.json", {})
+        self.klucz = d.get("klucz", "") if d.get("kod") == self.kod else ""
+        self.spr = float(d.get("spr", 0) or 0)
+        self.ok = bool(self.klucz)
+        self.blad = ""
+        if self.ok and time.time() - self.spr > LIC_DNI * 86400:
+            threading.Thread(target=self.odswiez, daemon=True).start()
+
+    def _kod(self):
+        zrodlo = ""
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography", 0,
+                                winreg.KEY_READ | getattr(winreg, "KEY_WOW64_64KEY", 0)) as k:
+                zrodlo = winreg.QueryValueEx(k, "MachineGuid")[0]
+        except Exception:
+            d = load_json("urzadzenie.json", {})
+            if not d.get("id"):
+                d = {"id": os.urandom(16).hex()}
+                save_json("urzadzenie.json", d)
+            zrodlo = d["id"]
+        h = hashlib.sha256(("CDKEY-PC|" + zrodlo).encode()).digest()
+        k = "".join(LIC_ALF[h[i] % 32] for i in range(12))
+        return "-".join(k[i:i + 4] for i in range(0, 12, 4))
+
+    def _sprawdz(self, klucz):
+        dane = json.dumps({"p_produkt": LIC_PRODUKT, "p_kod": self.kod, "p_klucz": klucz}).encode()
+        req = urllib.request.Request(LIC_URL, data=dane, method="POST",
+                                     headers={"apikey": LIC_KEY, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20, context=SSL_CTX) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def aktywuj(self, klucz):
+        k = "".join(ch for ch in str(klucz).upper() if ch.isalnum())
+        if len(k) != 20:
+            return {"ok": False, "error": "Klucz ma 20 znaków (4 grupy po 5)."}
+        try:
+            j = self._sprawdz(k)
+        except Exception:
+            return {"ok": False, "error": "Brak połączenia z internetem – spróbuj ponownie."}
+        if not j.get("ok"):
+            return {"ok": False, "error": j.get("blad") or "Nieprawidłowy klucz"}
+        self.klucz, self.spr, self.ok, self.blad = k, time.time(), True, ""
+        save_json("licencja.json", {"kod": self.kod, "klucz": k, "spr": self.spr})
+        log("🔑 Licencja aktywna – dziękuję!")
+        return {"ok": True, "msg": "Program aktywowany"}
+
+    def odswiez(self):
+        try:
+            j = self._sprawdz(self.klucz)
+        except Exception:
+            return                       # brak internetu – dziala dalej
+        if j.get("ok"):
+            self.spr = time.time()
+            save_json("licencja.json", {"kod": self.kod, "klucz": self.klucz, "spr": self.spr})
+        else:
+            self.ok, self.klucz, self.blad = False, "", j.get("blad") or "Licencja wyłączona"
+            save_json("licencja.json", {})
+            if BOT is not None:
+                BOT.running = False
+            log("🔒 " + self.blad)
+
+    def stan(self):
+        return {"ok": self.ok, "kod": self.kod, "blad": self.blad, "kontakt": "Szewc Konrad, tel. 731 263 588"}
+
+
+LIC = None
+
+
 # ======================= SERWER PANELU =======================
 BOT = None
 
@@ -1245,6 +1334,8 @@ def main():
         print("Bot już działa – otwieram panel: " + url)
         webbrowser.open(url)
         return
+    global LIC
+    LIC = Licencja()
     BOT = Bot()
     threading.Thread(target=BOT.loop, daemon=True).start()
     log("Panel: " + url + "  (nie zamykaj tego okna – bot działa dopóki jest otwarte)")
@@ -1263,6 +1354,8 @@ def start_android(data_dir):
     DATA_DIR = str(data_dir)
     os.makedirs(DATA_DIR, exist_ok=True)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    global LIC
+    LIC = Licencja()
     BOT = Bot()
     threading.Thread(target=BOT.loop, daemon=True).start()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
