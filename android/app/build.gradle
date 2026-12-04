@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'pl.szewc.portfel'
+    compileSdk 34
+    defaultConfig {
+        applicationId "pl.szewc.portfel"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        p {
+            storeFile file('portfel.keystore')
+            storePassword 'portfel123'
+            keyAlias 'portfel'
+            keyPassword 'portfel123'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.p }
+        debug { signingConfig signingConfigs.p }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
