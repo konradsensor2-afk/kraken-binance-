@@ -1,0 +1,41 @@
+KRAKEN BOT 3D - instrukcja
+==========================
+
+1. Rozpakuj folder gdziekolwiek (np. na Pulpit).
+2. Kliknij START.bat - otworzy sie czarne okno (to jest bot) i panel w przegladarce.
+   NIE zamykaj czarnego okna - bot dziala tylko gdy jest otwarte.
+   Panel mozna zawsze otworzyc recznie: http://127.0.0.1:8765
+
+3. KLUCZE API (Kraken -> Settings -> API -> Create API key):
+   zaznacz:  Query Funds
+             Query Open Orders & Trades
+             Query Closed Orders & Trades
+             Create & Modify Orders
+   NIE zaznaczaj: Withdraw Funds (bot nie musi wyplacac).
+   Wklej API key + Private key w panelu -> "Zapisz i polacz".
+   Klucze zapisuja sie w pliku klucze.json w tym folderze - nikomu go nie dawaj.
+
+4. Najpierw DEMO (1000 wirtualnych, prawdziwe ceny z Kraken) - zobacz jak gra.
+   Potem przelacz na NA ZYWO i nacisnij GRAJ.
+
+JAK GRA (wszystko decyduje sam - zero ustawien)
+- START (DEMO) albo START LIVE -> co 15 s czyta cala gielde i sam analizuje rynek.
+- Rozpoznaje rynek: HOSSA / BOKI / BESSA i dobiera technike:
+    Momentum (jazda z trendem), Wybicie (nowy szczyt), Odbicie (kupno po spadku).
+  Uczy sie, ktora technika dziala przy jakim rynku.
+- Wyczucie wejscia: nie kupuje gdy cena juz za wysoko "odleciala" - czeka na cofniecie.
+- Sam decyduje ILE kupic: im lepsza okazja i skutecznosc techniki, tym wieksza kwota.
+- Sam liczy TAKE PROFIT dla kazdej monety (z jej zmiennosci) i sprzedaje gdy zysk zaczyna uciekac.
+- Brak stalego stop-lossa. Strata tylko gdy SAM wyliczy, ze trend sie zalamal i moneta szybko nie wroci.
+- Zapisuje swoje bledy (bledy.json, panel "Moje bledy"): kupil na szczycie, oddal zysk,
+  sprzedal za wczesnie, za szybko uciął... i z kazdego wyciaga wniosek, ktory zmienia jego zachowanie.
+- Po 30 min sprawdza kazda sprzedaz: czy to byla dobra decyzja - i sie poprawia.
+- Gdy skoncza sie pieniadze - nie staje, pilnuje monet, sprzedaje i gra dalej
+  (przy swietnej okazji sam zwalnia najslabsza "martwa" monete).
+- Bledy sieci / Kraken nie odpowiada - nie wywala sie, ponawia. Panel nigdy nie czeka na bota.
+- Klucze API zapamietuje na stale (klucze.json) - po restarcie sam sie laczy.
+
+PLIKI: bledy.json (bledy i wnioski), dziennik.json (Kupilem / Sprzedalem z zyskiem / Stracilem), mozg.json (nauka), stan.json (pozycje).
+Wymaga: Python 3.8+ (dziala na 3.14 32-bit), nic nie trzeba doinstalowywac.
+
+UWAGA: to handel prawdziwymi pieniedzmi. Bot nie gwarantuje zysku - moze tez tracic.

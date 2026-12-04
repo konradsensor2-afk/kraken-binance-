@@ -1,0 +1,11 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+__pycache__/
+klucze.json
+stan.json
+dziennik.json
+mozg.json
+bledy.json
+*.tmp

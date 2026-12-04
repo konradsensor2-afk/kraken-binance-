@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'pl.szewc.krakenbot'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "pl.szewc.krakenbot"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
+    }
+
+    signingConfigs {
+        bot {
+            storeFile file('bot.keystore')
+            storePassword 'krakenbot3d'
+            keyAlias 'krakenbot'
+            keyPassword 'krakenbot3d'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.bot
+        }
+        debug {
+            signingConfig signingConfigs.bot
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        pip {
+            install "certifi"
+        }
+    }
+}
